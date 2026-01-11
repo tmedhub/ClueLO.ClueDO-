@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ClueLO · ClueDO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* ===== GLOBAL ===== */
+body{
+  margin:0;
+  font-family:Georgia,serif;
+  background:radial-gradient(circle at top,#2b0000,#0b0b0b 70%);
+  color:#eee;
+  min-height:100vh;
+}
+.hidden{display:none!important}
+
+h1{
+  color:#ffb3b3;
+  letter-spacing:2px;
+}
+
+.screen{
+  text-align:center;
+  padding:32px;
+}
+
+/* ===== HOME ===== */
+.home-box{
+  width:90%;
+  max-width:900px;
+  margin:auto;
+  background:rgba(18,18,18,0.96);
+  border:2px solid #5a1a1a;
+  box-shadow:0 0 40px rgba(255,0,0,.3);
+  padding:48px 40px;
+}
+
+.tagline{
+  font-style:italic;
+  opacity:.85;
+  margin-bottom:44px;
+}
+
+/* ===== MENU / BUTTONS ===== */
+.menu{
+  display:flex;
+  justify-content:center;
+  gap:28px;
+  flex-wrap:wrap;
+}
+
+button{
+  background:linear-gradient(180deg,#6b0000,#3a0000);
+  border:1px solid #8a2a2a;
+  color:white;
+  padding:16px 38px;
+  font-size:1.1rem;
+  cursor:pointer;
+  transition:.15s;
+}
+
+button:hover{
+  transform:translateY(-1px);
+  box-shadow:0 0 14px rgba(255,0,0,.3);
+}
+
+/* MOVE — visually identical but disabled */
+button.disabled{
+  pointer-events:none;
+  opacity:1;
+  filter:none;
+}
+
+/* ===== ASK ===== */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:18px;
+  margin:26px 0;
+}
+
+.card{
+  padding:18px;
+  background:#120000;
+  border:1px solid #7a2a2a;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.card:hover{transform:scale(1.04)}
+
+.card.selected{
+  background:#400000;
+  box-shadow:0 0 19.8px rgba(255,0,0,.65);
+  transform:scale(1.1);
+}
+
+/* ===== FINAL ASK ===== */
+.final-screen{
+  min-height:70vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:26px;
+}
+
+.team-line{
+  font-size:1.3rem;
+  color:#ffb3b3;
+  white-space:nowrap;
+}
+
+.team-input{
+  width:70px;
+  background:transparent;
+  border:none;
+  border-bottom:2px solid #ff7777;
+  color:#ffb3b3;
+  font-size:1.25rem;
+  text-align:center;
+  outline:none;
+  margin:0 6px;
+}
+
+.final-cards{
+  display:flex;
+  gap:26px;
+}
+
+.final{
+  padding:22px;
+  min-width:190px;
+  background:#2b0000;
+  border:2px solid #ff7777;
+  font-size:1.25rem;
+  box-shadow:0 0 22px rgba(255,0,0,.55);
+}
+
+/* ===== EARN ===== */
+.challenge-box{
+  min-height:120px;
+  max-width:720px;
+  margin:34px auto;
+  padding:26px;
+  border:1px dashed #7a2a2a;
+  background:rgba(0,0,0,.45);
+  font-size:1.35rem;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HOME -->
+<div id="home" class="screen">
+  <div class="home-box">
+    <h1>ClueLO · ClueDO</h1>
+    <div class="tagline">A murder has been committed. Every step reveals a clue… or a lie.</div>
+    <div class="menu">
+      <button onclick="openAsk()">ASK</button>
+      <button class="disabled">MOVE</button>
+      <button onclick="openEarn()">EARN POINTS</button>
+    </div>
+  </div>
+</div>
+
+<!-- ASK -->
+<div id="ask" class="screen hidden">
+
+  <div id="askSelect">
+    <h1>ASK</h1>
+
+    <h3>Suspects</h3>
+    <div class="cards" id="suspects"></div>
+
+    <h3>Weapons</h3>
+    <div class="cards" id="weapons"></div>
+
+    <h3>Locations</h3>
+    <div class="cards" id="locations"></div>
+
+    <div class="menu">
+      <button onclick="confirmAsk()">CONFIRM</button>
+      <button onclick="goHome()">BACK</button>
+    </div>
+  </div>
+
+  <div id="finalAsk" class="final-screen hidden">
+    <div class="team-line">
+      Team <input class="team-input" placeholder="__"> suspects:
+    </div>
+    <div class="final-cards" id="finalCards"></div>
+    <button onclick="goHome()">BACK</button>
+  </div>
+</div>
+
+<!-- EARN -->
+<div id="earn" class="screen hidden">
+  <h1>Earn Points</h1>
+  <div id="challengeBox" class="challenge-box">
+    Draw a challenge to earn points
+  </div>
+  <div class="menu">
+    <button onclick="drawChallenge()">DRAW CHALLENGE</button>
+    <button onclick="goHome()">BACK</button>
+  </div>
+</div>
+
+<script>
+/* ===== NAV ===== */
+function hideAll(){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.add("hidden"));
+}
+
+function goHome(){
+  hideAll();
+  home.classList.remove("hidden");
+}
+
+function openAsk(){
+  hideAll();
+  ask.classList.remove("hidden");
+  askSelect.classList.remove("hidden");
+  finalAsk.classList.add("hidden");
+}
+
+function openEarn(){
+  hideAll();
+  earn.classList.remove("hidden");
+  if(!loaded) loadChallenges();
+}
+
+/* ===== DATA ===== */
+const suspects=["Lakshmikant","Anaya","Manya","Sinjini","Abhinav","Aditi","Rajath","Arpan","Vaishnavi","Keshav","Rahil","Tanya","Thanima"];
+const weapons=["Knife","Revolver","Candle stick","Poison","Sword","Baseball Bat","Axe","Telephone cord","Rope","Dagger","Fire extinguisher","Broken glass","Electric Wire"];
+const locations=["Eco Dept.","Math Dept.","Stats Dept.","Library","Canteen","Auditorium","Classroom"];
+
+function renderCards(id,list){
+  const box=document.getElementById(id);
+  list.forEach(t=>{
+    const d=document.createElement("div");
+    d.className="card";
+    d.innerText=t;
+    d.onclick=()=>{
+      [...box.children].forEach(c=>c.classList.remove("selected"));
+      d.classList.add("selected");
+    };
+    box.appendChild(d);
+  });
+}
+
+renderCards("suspects",suspects);
+renderCards("weapons",weapons);
+renderCards("locations",locations);
+
+/* ===== ASK CONFIRM ===== */
+function confirmAsk(){
+  const s=document.querySelector("#suspects .selected");
+  const w=document.querySelector("#weapons .selected");
+  const l=document.querySelector("#locations .selected");
+  if(!s||!w||!l) return alert("Select all three.");
+
+  askSelect.classList.add("hidden");
+  finalCards.innerHTML=`
+    <div class="final">${s.innerText}</div>
+    <div class="final">${w.innerText}</div>
+    <div class="final">${l.innerText}</div>`;
+  finalAsk.classList.remove("hidden");
+}
+
+/* ===== EARN ===== */
+const CSV_URL="https://docs.google.com/spreadsheets/d/1AxLX4CudcgxYQl4BNPRzMy6TcSY4BIG7mAx2g5ta5j8/export?format=csv&sheet=Sheet1";
+let challenges=[],loaded=false;
+
+async function loadChallenges(){
+  const res=await fetch(CSV_URL);
+  challenges=(await res.text()).split("\n").slice(1).map(r=>r.trim()).filter(Boolean);
+  loaded=true;
+}
+
+function drawChallenge(){
+  if(!challenges.length){
+    challengeBox.innerText="No challenges left 🎯";
+    return;
+  }
+  challengeBox.innerText=challenges.splice(Math.floor(Math.random()*challenges.length),1)[0];
+}
+</script>
+
+</body>
+</html>
